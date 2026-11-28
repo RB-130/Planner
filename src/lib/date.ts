@@ -37,8 +37,10 @@ export function isWithinPlannerRange(dateKey: string): boolean {
   return dateKey >= PLANNER_START && dateKey <= PLANNER_END;
 }
 
+// Kalenderdag in Nederlandse/Duitse tijd, niet UTC: anders is "vandaag" tussen
+// middernacht en 1-2 uur 's nachts nog gisteren (de server draait op UTC).
 export function todayDateKey(): string {
-  return toDateKey(new Date());
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
 }
 
 export function minutesToTime(minutes: number): string {

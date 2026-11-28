@@ -219,7 +219,7 @@ export function DayView({ initial }: { initial: DaySchedule }) {
           {schedule.date !== todayDate && (
             <>
               <span>·</span>
-              <Link href={`/day/${todayDate}`} className="hover:underline">
+              <Link href="/" className="hover:underline">
                 vandaag
               </Link>
             </>
