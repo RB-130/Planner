@@ -38,9 +38,9 @@ Open [http://localhost:3000](http://localhost:3000).
    Details). Nodig omdat migraties niet betrouwbaar werken via een pooler
    (zie Troubleshooting hieronder).
 4. Voeg ook `APP_PASSWORD` toe (een zelfgekozen sterk wachtwoord).
-5. Deploy. De build (`npm run build`) draait automatisch `prisma migrate
-   deploy` vóór `next build`, dus het schema wordt bij elke deploy up-to-date
-   gebracht.
+5. Deploy. De build (`npm run build`) draait via `scripts/migrate.mjs`
+   automatisch `prisma migrate deploy` vóór `next build` — alleen bij een
+   productie-deploy (preview-builds delen dezelfde database en slaan dit over).
 6. Eenmalig na de eerste deploy: vul de basissjablonen met
    `DATABASE_URL="<productie-url>" npm run db:seed` (lokaal uitgevoerd met de
    productie-`DATABASE_URL`, of via `vercel env pull` gevolgd door dat
@@ -66,12 +66,15 @@ Open [http://localhost:3000](http://localhost:3000).
   (Production/Preview) die je bezoekt. Los op en deploy opnieuw — env vars
   worden pas meegenomen bij de eerstvolgende build.
 - **Build faalt met `P1002` / "Timed out trying to acquire a postgres
-  advisory lock"**: `prisma migrate deploy` gebruikt een advisory lock, die
-  niet betrouwbaar werkt via een pooled/PgBouncer-verbinding (zoals Neon's
-  standaard "-pooler"-connectiestring). Zorg dat `DIRECT_DATABASE_URL` is
-  ingesteld met de *directe* (ongepoolde) Neon-connectiestring — zie stap 3
-  hierboven — en deploy opnieuw. Kan ook incidenteel optreden bij twee
-  gelijktijdige deploys; dan is simpelweg opnieuw deployen ook genoeg.
+  advisory lock"**: hoort niet meer voor te komen — `scripts/migrate.mjs`
+  zet het advisory lock uit (`PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1`), omdat
+  het op de gepoolde Neon-verbinding bleef hangen. Dat is veilig zolang alleen
+  productie migreert; laat preview-builds dus niet migreren.
+- **Tegel op beginscherm opent een oude versie / oud wachtwoord / vaste
+  datum**: de tegel is gemaakt vanaf een deploy-specifiek adres
+  (`project-<code>-<gebruiker>.vercel.app`). Maak 'm opnieuw vanaf het korte
+  vaste adres (`project.vercel.app`, zie Domains), op de beginpagina zonder
+  `/day/...` erachter.
 
 ## Scope van deze versie
 
